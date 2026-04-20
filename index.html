@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mi Control de Gastos</title>
+    <style>
+        :root { --primary: #2563eb; --secondary: #64748b; --success: #22c55e; --danger: #ef4444; }
+        body { font-family: -apple-system, sans-serif; background: #f8fafc; padding: 15px; margin: 0; }
+        .container { max-width: 500px; margin: auto; }
+        .card { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); margin-bottom: 20px; }
+        h2 { margin-top: 0; color: #1e293b; font-size: 1.2rem; }
+        input, select, button { width: 100%; padding: 12px; margin: 8px 0; border: 1px solid #e2e8f0; border-radius: 8px; font-size: 16px; box-sizing: border-box; }
+        button { background: var(--primary); color: white; border: none; font-weight: 600; cursor: pointer; }
+        .btn-danger { background: transparent; color: var(--danger); border: 1px solid var(--danger); margin-top: 20px; font-size: 0.8rem; }
+        .gasto-item { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f1f5f9; }
+        .gasto-info { display: flex; flex-direction: column; }
+        .gasto-cat { font-size: 0.75rem; color: var(--secondary); text-transform: uppercase; }
+        .monto { font-weight: bold; color: #0f172a; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h2>Registrar Gasto</h2>
+            <input type="text" id="desc" placeholder="Descripción (ej. Almuerzo)">
+            <input type="number" id="monto" inputmode="decimal" placeholder="Monto ($)">
+            <select id="cat">
+                <option value="Alimentación">Alimentación</option>
+                <option value="Transporte">Transporte</option>
+                <option value="Servicios">Servicios</option>
+                <option value="Trabajo">Trabajo</option>
+                <option value="Varios">Varios</option>
+            </select>
+            <button onclick="guardarGasto()">Guardar Gasto</button>
+        </div>
+
+        <div class="card">
+            <h2>Historial Reciente</h2>
+            <div id="historial"></div>
+            <button class="btn-danger" onclick="borrarTodo()">Borrar todos los datos</button>
+        </div>
+    </div>
+
+    <script>
+        function guardarGasto() {
+            const desc = document.getElementById('desc').value;
+            const monto = document.getElementById('monto').value;
+            const cat = document.getElementById('cat').value;
+            if(!desc || !monto) return;
+
+            const gasto = { desc, monto, cat, fecha: new Date().toLocaleDateString() };
+            let gastos = JSON.parse(localStorage.getItem('gastos_app') || "[]");
+            gastos.push(gasto);
+            localStorage.setItem('gastos_app', JSON.stringify(gastos));
+            
+            document.getElementById('desc').value = '';
+            document.getElementById('monto').value = '';
+            render();
+        }
+
+        function borrarTodo() {
+            if(confirm("¿Seguro que quieres borrar todo el historial?")) {
+                localStorage.removeItem('gastos_app');
+                render();
+            }
+        }
+
+        function render() {
+            const lista = JSON.parse(localStorage.getItem('gastos_app') || "[]");
+            document.getElementById('historial').innerHTML = lista.reverse().map(g => `
+                <div class="gasto-item">
+                    <div class="gasto-info">
+                        <strong>${g.desc}</strong>
+                        <span class="gasto-cat">${g.fecha} • ${g.cat}</span>
+                    </div>
+                    <span class="monto">$${parseFloat(g.monto).toFixed(2)}</span>
+                </div>
+            `).join('') || '<p style="color:gray; text-align:center">No hay gastos registrados</p>';
+        }
+        render();
+    </script>
+</body>
+</html>
